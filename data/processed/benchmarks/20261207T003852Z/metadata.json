@@ -1,0 +1,51 @@
+{
+  "run_id": "20261207T003852Z",
+  "config": {
+    "max_budget": 100,
+    "report_budgets": [
+      20,
+      50,
+      100
+    ],
+    "n_seeds": 30,
+    "problems": [
+      "rosenbrock",
+      "rastrigin",
+      "kkt_0.6",
+      "kkt_0.8",
+      "kkt_switch",
+      "kkt_1.0"
+    ],
+    "methods": {
+      "nm_local": {
+        "restart": false,
+        "step_fraction": 0.1
+      },
+      "nm_restart": {
+        "restart": true,
+        "step_fraction": 0.1
+      },
+      "de": {
+        "pop_size": 10,
+        "F": 0.8,
+        "CR": 0.9
+      },
+      "cbo": {
+        "n_initial": 5,
+        "log_transform_for": [
+          "rosenbrock"
+        ]
+      },
+      "random": {}
+    }
+  },
+  "seeds": 30,
+  "budget": 100,
+  "n_runs": 900,
+  "wall_seconds": 590.4,
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "sklearn": "1.9.1",
+  "machine": "arm64"
+}

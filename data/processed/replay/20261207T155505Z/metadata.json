@@ -1,0 +1,31 @@
+{
+  "run_id": "20261207T155505Z",
+  "table": "data/processed/serving/grid4-20261207T153140Z_table.csv",
+  "seeds": 100,
+  "budget": 25,
+  "methods": [
+    "cbo",
+    "nm",
+    "de",
+    "random"
+  ],
+  "slo_rule": {
+    "source_table": "data/processed/serving/grid1-20261207T124744Z_table.csv",
+    "ttft_ms": {
+      "strict": 5261.4,
+      "moderate": 7935.7,
+      "relaxed": 16222.3
+    },
+    "tpot_ms": {
+      "strict": 9.18,
+      "moderate": 15.7,
+      "relaxed": 20.0
+    },
+    "headline": {
+      "ttft": "moderate",
+      "tpot": "moderate"
+    }
+  },
+  "wall_seconds": 179.9,
+  "settings": "see src/cs164opt/serving/replay.py docstring (frozen before hardware data)"
+}

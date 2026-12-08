@@ -1,0 +1,83 @@
+# Serving experiment configuration (Stage 6, prepared 2026-12-07). NOTHING here runs by itself.
+# Values marked PILOT are provisional and will be fixed after the pilot, BEFORE the grid campaign.
+
+model:
+  id: Qwen/Qwen2.5-7B-Instruct               # PENDING USER APPROVAL (alternative: Qwen/Qwen3-8B)
+  revision: a09a35458c702b33eeacc393d103063234e8bc28   # exact HF commit (checked 2026-12-07)
+  weights_gb: 15.23                           # safetensors total, from the HF API
+
+software:
+  vllm: "0.34.0"          # exact pin; bench/scheduler source inspected at tag v0.34.0
+  python: "3.12"
+  modal_client: "1.7.0"
+
+hardware:
+  gpu_final: "H100!"      # "!" = never substitute an H200 (Modal docs: intended for benchmarking)
+  gpu_smoke: "L40S"       # cheaper GPU, smoke test only; never used for reported results
+  max_gpus_at_once: 1
+
+engine_fixed:             # held constant for every evaluation
+  dtype: bfloat16
+  gpu_memory_utilization: 0.90
+  max_model_len: 2048     # >= input 1024 + output 256
+  enable_prefix_caching: false   # random prompts + no prefix cache: no cache effects
+  enable_chunked_prefill: true   # vLLM 0.34 default; stated explicitly
+  generation_config: vllm        # ignore model's generation_config.json (e.g. Qwen2.5 repetition_penalty 1.05)
+  seed: 0
+
+decision_variables:       # x = (s, b); known constraint (vLLM validation): b >= s
+  max_num_seqs: [16, 32, 64, 96, 128, 192, 256]           # PILOT may trim
+  max_num_batched_tokens: [512, 1024, 2048, 4096, 8192, 16384]
+  vllm_default_on_h100: {max_num_seqs: 1024, max_num_batched_tokens: 8192}   # from arg_utils.py
+
+workload:                 # closed loop: unlimited request rate, at most C requests in flight
+  dataset: random         # random token ids per request: distinct prompts, no shared prefixes
+  input_len: 1024
+  output_len: 256
+  range_ratio: 0.0        # fixed lengths
+  ignore_eos: true        # every request generates exactly output_len tokens
+  max_concurrency: 256    # C. PILOT. Must be >= max(max_num_seqs) so s is never irrelevant
+  num_prompts: 1024       # 4C. PILOT: enough requests that a steady-state window exists
+  num_warmups: 32         # vllm bench warmup requests, excluded from metrics
+  request_rate: inf
+  temperature: 0.0        # greedy: removes sampling randomness from timing
+  seed: 0                 # same request sequence for every configuration (common random numbers)
+  percentiles: [50, 95, 99]
+
+steady_state:             # computed by our parser from per-request records (--save-detailed)
+  exclude_first: 256      # = C: the initial burst, when all C requests arrive at once
+  exclude_last: 256       # = C: the drain tail, when fewer than C requests remain
+
+budget:
+  total_cap_usd: 25.0
+  phase_caps_usd: {smoke: 1.0, pilot: 3.0, grid: 13.0, live_and_validation: 5.0}
+  max_evals_per_invocation: {smoke: 2, pilot: 8, grid: 48, live_and_validation: 24}
+  prices_usd_per_second:  # Modal pricing page, read 2026-12-07
+    H100: 0.001192
+    L40S: 0.000553
+    cpu_core: 0.0000131
+    memory_gib: 0.00000222
+  container: {cpu_cores: 4, memory_gib: 32}
+  stop_if_cost_per_eval_exceeds_estimate_by: 0.25
+
+modal:
+  app_name: cs164-llm-serving
+  environment: main
+  weights_volume: cs164-hf-weights          # HF weights (~15 GB; Volumes include 1 TiB/mo free)
+  compile_cache_volume: cs164-vllm-cache    # vLLM compile cache, so repeats compile faster
+  scaledown_window_s: 2                     # minimum allowed; idle containers are billed
+  function_timeout_s: 3600                  # hard ceiling per invocation
+  startup_timeout_s: 900
+  per_eval_timeout_s: 600                   # server start + benchmark, enforced inside the function
+  max_containers: 1
+
+# SLO rule — user-approved 2026-12-07, FIXED BEFORE ANY OPTIMIZER REPLAY.
+# Levels = 25th/50th/75th percentiles of the per-configuration mean p95 latencies over
+# the 42-point H100 grid (table grid1-20261207T124744Z, before the frontier replicates).
+# The 3 x 3 cross product is re-solved in the replay; "moderate" = (q50, q50) is the headline
+# case and the SLO for the live cBO run. Container drift is NOT corrected (treated as noise).
+slo_rule:
+  source_table: data/processed/serving/grid1-20261207T124744Z_table.csv
+  ttft_ms: {strict: 5261.4, moderate: 7935.7, relaxed: 16222.3}
+  tpot_ms: {strict: 9.18, moderate: 15.70, relaxed: 20.00}
+  headline: {ttft: moderate, tpot: moderate}

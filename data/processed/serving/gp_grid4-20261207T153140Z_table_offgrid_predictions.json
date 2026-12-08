@@ -1,0 +1,34 @@
+{
+ "source": "SURROGATE_PREDICTED",
+ "created_utc": "2026-12-07T15:55:00+00:00",
+ "table": "data/processed/serving/grid4-20261207T153140Z_table.csv",
+ "slo_moderate": {
+  "ttft_ms": 7935.7,
+  "tpot_ms": 15.7
+ },
+ "grid_best_moderate_T": 6637.79114368487,
+ "predictions": [
+  {
+   "label": "moderate_slo_predicted_optimum",
+   "max_num_seqs": 111,
+   "max_num_batched_tokens": 512,
+   "T_mean": 6422.664427742616,
+   "T_sd": 56.285289958415156,
+   "p95_ttft_ms_median": 6249.47135902685,
+   "p95_tpot_ms_mean": 15.328661238703164,
+   "p95_tpot_ms_sd": 0.8089689484188142,
+   "predicted_feasible_moderate": true
+  },
+  {
+   "label": "unconstrained_predicted_max_T",
+   "max_num_seqs": 256,
+   "max_num_batched_tokens": 1448,
+   "T_mean": 7190.539157260824,
+   "T_sd": 57.91680571856674,
+   "p95_ttft_ms_median": 1060.2325400524903,
+   "p95_tpot_ms_mean": 33.012899844964736,
+   "p95_tpot_ms_sd": 0.826352310595378,
+   "predicted_feasible_moderate": false
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.env.*
+*.token
+.modal.toml
+.DS_Store
+
+# private project notes (kept locally, not published)
+CLAUDE.md
+DECISIONS.md
+report/results_notes.md
+.claude/
+
+# build output and large raw data
+dist/
+data/raw/
+*.egg-info/
+
+# LaTeX build files (if compiled locally)
+*.aux
+*.log
+*.out
+*.synctex.gz
+
+# report source (only the PDF is published)
+report/*.tex
+
+# only needed to build the Overleaf bundle (not published with the source)
+scripts/build_report_bundle.py
+figures/*.pdf

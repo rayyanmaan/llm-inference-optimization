@@ -1,0 +1,19 @@
+# Stage 5 benchmark campaign. Settings frozen 2026-12-07 BEFORE any serving data exists.
+# One run of max_budget evaluations per (problem, method, seed); results at smaller
+# budgets are read off the best-so-far curve (no method adapts to the total budget).
+max_budget: 100
+report_budgets: [20, 50, 100]
+n_seeds: 30
+problems:
+  - rosenbrock
+  - rastrigin
+  - kkt_0.6
+  - kkt_0.8
+  - kkt_switch      # tau = 2/sqrt(5): degenerate case, g2 active with lambda2 = 0
+  - kkt_1.0
+methods:
+  nm_local:   {restart: false, step_fraction: 0.1}   # pure local NM: stops when converged
+  nm_restart: {restart: true,  step_fraction: 0.1}   # NM with random restarts until budget is spent
+  de:         {pop_size: 10, F: 0.8, CR: 0.9}        # DE/rand/1/bin, NP = 5d
+  cbo:        {n_initial: 5, log_transform_for: [rosenbrock]}
+  random:     {}
